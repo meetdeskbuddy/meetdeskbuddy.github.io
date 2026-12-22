@@ -12,8 +12,8 @@ const platforms = {
     install: 'Open the .exe file and follow the installation prompts.',
   },
   linux: {
-    name: 'Linux', format: 'x64 · .AppImage',
-    install: 'Allow the AppImage to run as a program, or install the .deb on Debian or Ubuntu.',
+    name: 'Linux', format: 'x64 · .deb · Ubuntu, Debian, Mint',
+    install: 'Open the .deb file and choose Install. On other kinds of Linux, use the AppImage from All downloads.',
   },
 };
 
@@ -27,6 +27,10 @@ function detectOS({ userAgent, platform, userAgentData, maxTouchPoints }) {
   if (/^Linux/i.test(os)) return 'linux';
   return null;
 }
+
+// Linux leads with the Debian package: it installs with a double-click. An AppImage has to be
+// allowed to run by hand first, which stopped the first owner test (2026-12-21, Ubuntu).
+const fileFor = key => key === 'linux' ? 'deb' : key === 'appimage' ? 'linux' : key;
 
 const system = detectOS(navigator);
 const release = window.deskBuddyRelease;
@@ -60,10 +64,10 @@ if (system) {
 }
 
 // A published installer downloads directly. The preview and OS picker open the
-// local dialog instead. Linux also has a Debian package in the picker.
+// local dialog instead. Linux also has an AppImage in the picker.
 for (const link of $$('[data-os]')) {
   const os = link.dataset.os;
-  setDownload(link, os);
+  setDownload(link, fileFor(os));
   link.addEventListener('click', () => selectSystem(os));
 }
 
@@ -82,16 +86,16 @@ function showDownloads() {
     ? 'Desk Buddy ' + release.version + ' · Choose the installer for your computer.'
     : 'The installers aren’t published yet. When they’re ready, visit meetdeskbuddy.com on the computer you’ll pair with your display.';
   const choices = Object.keys(platforms);
-  if (release) choices.push('deb');
+  if (release) choices.push('appimage');
   const items = choices.map(key => {
-    const os = key === 'deb' ? 'linux' : key;
+    const os = key === 'appimage' ? 'linux' : key;
     const a = document.createElement('a');
     a.href = '#install';
-    setDownload(a, key);
+    setDownload(a, fileFor(key));
     a.addEventListener('click', () => selectSystem(os));
     if (key === selected) a.classList.add('recommended');
     const label = document.createElement('small');
-    label.textContent = release ? (key === 'deb' ? 'x64 · .deb' : platforms[os].format) : 'Setup guide';
+    label.textContent = release ? (key === 'appimage' ? 'x64 · .AppImage · other Linux' : platforms[os].format) : 'Setup guide';
     a.append(icon(os, 'os'), platforms[os].name, label, icon(release ? 'down' : 'arrow', 'stroke'));
     return a;
   });
