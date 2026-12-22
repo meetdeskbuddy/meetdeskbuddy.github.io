@@ -160,7 +160,7 @@
       </section>
       <section data-panel="privacy" data-title="How it works with your data">
         <p>Desk Buddy checks your usage on your computer and sends a black-and-white picture to your display. Your account credentials never go to the display or to the maker.</p>
-        <p>There’s no Desk Buddy account, tracking, analytics, automatic update check or crash reporting. This page sets no cookies.</p>
+        <p>There’s no Desk Buddy account, tracking, analytics or crash reporting. The app asks GitHub whether a newer version exists. It sends nothing about you or your usage, and you can switch it off on the About tab. This page sets no cookies.</p>
         <details open><summary>What the app reads</summary>
           <p><b>Claude.</b> The app reads the sign-in saved by Claude Code in the “Claude Code-credentials” Keychain item on a Mac, or <code>~/.claude/.credentials.json</code> on Windows and Linux. It uses the token in memory to request usage from Anthropic over HTTPS at <code>api.anthropic.com</code>. It doesn’t log, store or refresh the token.</p>
           <p><b>Codex.</b> The app asks the local <code>codex app-server</code> process for plan limits, credit balance and available activity totals. The Codex CLI handles authentication. Desk Buddy never opens its sign-in file.</p>
